@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="geo.region" content="BE">
+    <meta name="geo.placename" content="Brussels, Belgium">
+    <meta name="description" content="PrimeHomesEU - Premium rental properties across Brussels and Belgium. Find your perfect studio, apartment, or home in the heart of Europe.">
+    <meta name="keywords" content="brussels rental, belgium apartments, studio brussels, 1-bedroom apartment brussels, property to rent belgium, eu rentals, furnished apartments brussels">
+    <meta name="author" content="PrimeHomesEU">
+    <meta property="og:title" content="PrimeHomesEU | Premium Rentals in Brussels & Belgium">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.primehomes.eu">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1558882224-dda1667334bb?auto=format&fit=crop&w=1470&q=80">
+    <meta property="og:description" content="Discover premium rental properties across Brussels and Belgium. Studios, apartments, and homes for rent in prime locations.">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>PrimeHomesEU | Premium Rentals in Brussels & Belgium</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .property-card {
+            transition: all 0.3s ease;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 30px -12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                url('https://images.unsplash.com/photo-1558882224-dda1667334bb?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .testimonial-card {
+            transition: all 0.3s ease;
+        }
+        
+        .testimonial-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .mobile-menu.open {
+            max-height: 400px;
+        }
+        
+        .filter-btn.active {
+            background-color: #1e3a8a;
+            color: white;
+        }
+        
+        .smooth-scroll {
+            scroll-behavior: smooth;
+        }
+        
+        .occupied-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 10;
+        }
+        
+        .no-image {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            height: 100%;
+            width: 100%;
+        }
+        
+        .toast-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #1e3a8a;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .admin-sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .property-detail-modal {
+            max-width: 900px;
+            width: 95%;
+        }
+        
+        .status-occupied {
+            background-color: #f59e0b;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-available {
+            background-color: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .password-strength {
+            height: 4px;
+            transition: all 0.3s;
+        }
+        
+        .edit-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            ring: 2px solid #3b82f6;
+            border-color: #3b82f6;
+        }
+        
+        .image-preview {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .admin-hidden {
+            display: none !important;
+        }
+        
+        .secret-login-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: transparent;
+            cursor: pointer;
+            z-index: 999;
+        }
+        
+        .three-key-login {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .key-digit {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .key-digit:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .key-digit.selected {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 200px;
+            margin: 20px auto;
+        }
+        
+        .keypad-btn {
+            padding: 15px;
+            font-size: 18px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .keypad-btn:hover {
+            background: #f3f4f6;
+        }
+        
+        .keypad-btn:active {
+            background: #e5e7eb;
+        }
+
+        /* Admin Dashboard Styles */
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+        
+        .admin-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e2937 0%, #0f172a 100%);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .admin-main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .admin-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .admin-card:hover {
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+        
+        .sync-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .sync-status.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .sync-status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .sync-status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .image-url-input {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .image-preview-item {
+            position: relative;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: #f3f4f6;
+        }
+        
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .image-preview-item .remove-btn {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .image-preview-item .remove-btn:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+        
+        .image-preview-item .url-badge {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            font-size: 0.625rem;
+            padding: 0.125rem 0.25rem;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .url-validation-indicator {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        
+        .url-validation-indicator.valid {
+            color: #059669;
+        }
+        
+        .url-validation-indicator.invalid {
+            color: #dc2626;
+        }
+        
+        .loading-spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .toast-notification {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border-left: 4px solid #3b82f6;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .real-time-indicator {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: #10b981;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 9998;
+        }
+        
+        .real-time-indicator .pulse {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .image-url-counter {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+        
+        .image-url-counter .count {
+            font-weight: 600;
+            color: #3b82f6;
+        }
+        
+        .image-suggestions {
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .image-suggestions h4 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        
+        .image-suggestions ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .image-suggestions li {
+            padding: 0.25rem 0;
+            color: #6b7280;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .image-suggestions li:hover {
+            color: #3b82f6;
+        }
+        
+        .image-suggestions li i {
+            width: 20px;
+            margin-right: 0.5rem;
+            color: #9ca3af;
+        }
+
+        /* Slideshow Styles */
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 0.5rem;
+        }
+
+        .main-image-container {
+            position: relative;
+            height: 400px;
+            background: #f3f4f6;
+        }
+
+        .main-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+
+        .slideshow-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+            z-index: 10;
+        }
+
+        .slideshow-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .slideshow-nav.prev {
+            left: 1rem;
+        }
+
+        .slideshow-nav.next {
+            right: 1rem;
+        }
+
+        .image-counter {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            z-index: 10;
+        }
+
+        .thumbnail-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .thumbnail {
+            cursor: pointer;
+            border-radius: 0.375rem;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            height: 80px;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail:hover {
+            transform: translateY(-2px);
+        }
+
+        .thumbnail.active {
+            border-color: #3b82f6;
+        }
+
+        @media (max-width: 768px) {
+            .thumbnail-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .main-image-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 smooth-scroll">
+
+<!-- Secret Admin Trigger -->
+<div class="secret-login-trigger" onclick="SecurityManager.showThreeKeyLogin()" title="Admin access"></div>
+
+<!-- Real-time Sync Indicator -->
+<div id="realTimeIndicator" class="real-time-indicator" style="display: none;">
+    <span class="pulse"></span>
+    <span>Live Sync Active</span>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" style="position: fixed; bottom: 1rem; right: 1rem; z-index: 9999;"></div>
+
+<!-- Three-Key Authentication Modal -->
+<div id="threeKeyModal" class="modal">
+    <div class="modal-content">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-blue-900">Secure Admin Access</h2>
+            <button onclick="SecurityManager.closeThreeKeyModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="three-key-login">
+            <p class="text-gray-600 mb-4">Enter the 3-digit access code</p>
+            
+            <div class="flex justify-center space-x-4 mb-6">
+                <div id="key1" class="key-digit" onclick="SecurityManager.selectKey(1)">_</div>
+                <div id="key2" class="key-digit" onclick="SecurityManager.selectKey(2)">_</div>
+                <div id="key3" class="key-digit" onclick="SecurityManager.selectKey(3)">_</div>
+            </div>
+            
+            <div class="keypad">
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(1)">1</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(2)">2</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(3)">3</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(4)">4</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(5)">5</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(6)">6</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(7)">7</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(8)">8</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(9)">9</button>
+                <button class="keypad-btn" onclick="SecurityManager.clearDigits()">C</button>
+                <button class="keypad-btn" onclick="SecurityManager.enterDigit(0)">0</button>
+                <button class="keypad-btn bg-blue-600 text-white hover:bg-blue-700" onclick="SecurityManager.submitThreeKeyCode()">↵</button>
+            </div>
+            
+            <div id="keyError" class="text-red-600 text-sm mt-4 hidden">Invalid code. Please try again.</div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Dashboard -->
+<div id="adminDashboard" class="modal" style="background: rgba(0,0,0,0.8);">
+    <div class="bg-white w-full max-w-6xl h-[90vh] overflow-y-auto rounded-lg">
+        <div class="flex">
+            <!-- Sidebar -->
+            <div class="w-64 admin-sidebar text-white p-6">
+                <h2 class="text-xl font-bold mb-8">PrimeHomesEU</h2>
+                <p class="text-sm text-blue-200 mb-6">Welcome, Administrator</p>
+                
+                <!-- Sync Status -->
+                <div id="globalSyncStatus" class="mb-6 p-3 bg-blue-800 bg-opacity-30 rounded-lg">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-blue-200">Sync Status:</span>
+                        <span id="syncStatusBadge" class="sync-status success">
+                            <i class="fas fa-check-circle mr-1"></i>Connected
+                        </span>
+                    </div>
+                    <div id="lastSyncTime" class="text-xs text-blue-300 mt-1">Last sync: Just now</div>
+                </div>
+                
+                <nav class="space-y-2">
+                    <button onclick="AdminUI.showSection('dashboard')" class="w-full text-left py-3 px-4 bg-blue-800 bg-opacity-50 hover:bg-opacity-75 rounded transition">
+                        <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                    </button>
+                    <button onclick="AdminUI.showSection('properties')" class="w-full text-left py-3 px-4 hover:bg-blue-800 hover:bg-opacity-50 rounded transition">
+                        <i class="fas fa-home mr-3"></i> Properties
+                    </button>
+                    <button onclick="AdminUI.showSection('sync')" class="w-full text-left py-3 px-4 hover:bg-blue-800 hover:bg-opacity-50 rounded transition">
+                        <i class="fas fa-sync mr-3"></i> Sync Settings
+                    </button>
+                    <button onclick="AdminUI.showSection('settings')" class="w-full text-left py-3 px-4 hover:bg-blue-800 hover:bg-opacity-50 rounded transition">
+                        <i class="fas fa-cog mr-3"></i> Settings
+                    </button>
+                    <button onclick="AdminUI.showSection('security')" class="w-full text-left py-3 px-4 hover:bg-blue-800 hover:bg-opacity-50 rounded transition">
+                        <i class="fas fa-shield-alt mr-3"></i> Security
+                    </button>
+                    <button onclick="SecurityManager.logoutAdmin()" class="w-full text-left py-3 px-4 hover:bg-blue-800 hover:bg-opacity-50 rounded transition text-red-300">
+                        <i class="fas fa-sign-out-alt mr-3"></i> Logout
+                    </button>
+                </nav>
+                
+                <div class="absolute bottom-0 w-48 p-6">
+                    <button onclick="SyncManager.forceSync()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition flex items-center justify-center">
+                        <i class="fas fa-sync-alt mr-2"></i> Sync Now
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="flex-1 p-8 bg-gray-100 overflow-y-auto" id="adminContent">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center py-4">
+            <div class="flex items-center">
+                <a href="#home" class="text-2xl font-bold text-blue-900">
+                    <span class="text-blue-600">Prime</span>Homes<span class="text-sm font-normal text-gray-600 ml-1">EU</span>
+                </a>
+            </div>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="nav-link text-blue-900 font-medium hover:text-blue-600">Home</a>
+                <a href="#properties" class="nav-link text-gray-600 font-medium hover:text-blue-600">Properties</a>
+                <a href="#agent" class="nav-link text-gray-600 font-medium hover:text-blue-600">Agent</a>
+                <a href="#about" class="nav-link text-gray-600 font-medium hover:text-blue-600">About</a>
+                <a href="#contact" class="nav-link text-gray-600 font-medium hover:text-blue-600">Contact</a>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-600 focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="mobile-menu md:hidden">
+            <div class="flex flex-col space-y-3 pb-4">
+                <a href="#home" class="text-blue-900 font-medium hover:text-blue-600 py-2">Home</a>
+                <a href="#properties" class="text-gray-600 font-medium hover:text-blue-600 py-2">Properties</a>
+                <a href="#agent" class="text-gray-600 font-medium hover:text-blue-600 py-2">Agent</a>
+                <a href="#about" class="text-gray-600 font-medium hover:text-blue-600 py-2">About</a>
+                <a href="#contact" class="text-gray-600 font-medium hover:text-blue-600 py-2">Contact</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero-bg text-white py-20 md:py-32">
+    <div class="container mx-auto px-4">
+        <div class="max-w-2xl">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 fade-in">Find Your Perfect Brussels Rental</h1>
+            <p class="text-xl mb-8 fade-in">Discover premium rental properties across Brussels and surrounding areas. Studios, apartments, and homes in the most desirable locations.</p>
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="#properties" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md font-medium transition text-center">
+                    Browse Rentals
+                </a>
+                <a href="#contact" class="bg-white hover:bg-gray-100 text-blue-900 px-6 py-3 rounded-md font-medium transition text-center">
+                    Contact Agent
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="bg-white shadow-lg -mt-10 mx-4 rounded-lg relative z-10 md:max-w-4xl md:mx-auto">
+    <div class="p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Search Brussels Rentals</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                <select id="searchLocation" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Any Location</option>
+                    <option value="Brussels">Brussels</option>
+                    <option value="Ixelles">Ixelles</option>
+                    <option value="Etterbeek">Etterbeek</option>
+                    <option value="Uccle">Uccle</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Apartment Type</label>
+                <select id="searchType" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Any Type</option>
+                    <option value="studio">Studio</option>
+                    <option value="1-bedroom">1 Bedroom</option>
+                    <option value="2-bedroom">2 Bedrooms</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Rent</label>
+                <select id="searchPrice" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Any Price</option>
+                    <option value="0-800">Under €800</option>
+                    <option value="800-1200">€800 - €1,200</option>
+                    <option value="1200-1600">€1,200 - €1,600</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button onclick="PropertyManager.searchProperties()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition">
+                    <i class="fas fa-search mr-2"></i>Search
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Properties Section -->
+<section id="properties" class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Available Rentals in Brussels</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Explore our curated selection of premium rental properties across Brussels and surrounding areas.</p>
+        </div>
+        
+        <!-- Property Filters -->
+        <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <button onclick="PropertyManager.filterProperties('all')" class="filter-btn active px-4 py-2 rounded-full border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition">All</button>
+            <button onclick="PropertyManager.filterProperties('studio')" class="filter-btn px-4 py-2 rounded-full border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition">Studios</button>
+            <button onclick="PropertyManager.filterProperties('1-bedroom')" class="filter-btn px-4 py-2 rounded-full border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition">1 Bedroom</button>
+            <button onclick="PropertyManager.filterProperties('2-bedroom')" class="filter-btn px-4 py-2 rounded-full border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition">2 Bedrooms</button>
+            <button onclick="PropertyManager.filterProperties('featured')" class="filter-btn px-4 py-2 rounded-full border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition">Featured</button>
+        </div>
+        
+        <!-- Properties Grid -->
+        <div id="propertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        
+        <div class="text-center mt-10">
+            <button onclick="PropertyManager.loadMoreProperties()" class="bg-white hover:bg-gray-100 text-blue-900 border border-blue-900 px-6 py-3 rounded-md font-medium transition">
+                Load More Properties
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Agent Section -->
+<section id="agent" class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Your Dedicated Agent</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Meet your personal property expert for Brussels rentals.</p>
+        </div>
+        
+        <div id="agentGrid" class="max-w-md mx-auto"></div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section id="about" class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Why Choose PrimeHomesEU</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Your trusted partner for Brussels rental properties.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center p-6 rounded-lg hover:bg-white transition group">
+                <div class="bg-blue-100 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4 group-hover:bg-blue-600 transition">
+                    <i class="fas fa-euro-sign text-blue-600 text-2xl group-hover:text-white transition"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Fair EU Pricing</h3>
+                <p class="text-gray-600">Transparent rental prices in euros, no hidden fees or surprises.</p>
+            </div>
+            
+            <div class="text-center p-6 rounded-lg hover:bg-white transition group">
+                <div class="bg-blue-100 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4 group-hover:bg-blue-600 transition">
+                    <i class="fas fa-map-marked-alt text-blue-600 text-2xl group-hover:text-white transition"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Brussels Expert</h3>
+                <p class="text-gray-600">Deep knowledge of Brussels neighborhoods and rental market.</p>
+            </div>
+            
+            <div class="text-center p-6 rounded-lg hover:bg-white transition group">
+                <div class="bg-blue-100 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4 group-hover:bg-blue-600 transition">
+                    <i class="fas fa-handshake text-blue-600 text-2xl group-hover:text-white transition"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Tenant Focused</h3>
+                <p class="text-gray-600">We prioritize tenant needs and ensure smooth rental process.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">What Our Tenants Say</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Real feedback from our diverse clients across Brussels.</p>
+        </div>
+        
+        <div id="testimonialsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="max-w-2xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Contact Your Agent</h2>
+                <p class="text-gray-600">Get in touch for inquiries or to schedule a viewing.</p>
+            </div>
+            
+            <form id="contactForm" onsubmit="UIHelper.handleContactSubmit(event)" class="bg-white p-8 rounded-lg shadow-md">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Full Name</label>
+                    <input type="text" id="contactName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email Address</label>
+                    <input type="email" id="contactEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Phone Number</label>
+                    <input type="tel" id="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Message</label>
+                    <textarea id="contactMessage" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition">
+                    Send Message
+                </button>
+            </form>
+            
+            <div class="mt-8 text-center">
+                <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-8">
+                    <div class="flex items-center text-gray-600">
+                        <i class="fas fa-phone-alt text-blue-600 mr-3"></i>
+                        <span>+32 2 123 45 67</span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                        <i class="fas fa-envelope text-blue-600 mr-3"></i>
+                        <span>info@primehomes.eu</span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                        <i class="fas fa-map-marker-alt text-blue-600 mr-3"></i>
+                        <span>Avenue Louise 123, 1000 Brussels</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-16 bg-blue-900 text-white">
+    <div class="container mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold mb-4">Ready to Find Your Brussels Home?</h2>
+        <p class="text-xl mb-8 max-w-2xl mx-auto">Let our expert guide you through the process and find the perfect rental for your needs.</p>
+        <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <a href="#contact" class="bg-white hover:bg-gray-100 text-blue-900 px-6 py-3 rounded-md font-medium transition">
+                Contact Your Agent
+            </a>
+            <a href="#properties" class="border border-white hover:bg-blue-800 text-white px-6 py-3 rounded-md font-medium transition">
+                Browse Rentals
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-gray-900 text-white pt-12 pb-6">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div>
+                <h3 class="text-xl font-bold mb-4">PrimeHomesEU</h3>
+                <p class="text-gray-400 mb-4">Your trusted partner for premium rental properties in Brussels and surrounding areas.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-4">Quick Links</h4>
+                <ul class="space-y-2">
+                    <li><a href="#home" class="text-gray-400 hover:text-white">Home</a></li>
+                    <li><a href="#properties" class="text-gray-400 hover:text-white">Properties</a></li>
+                    <li><a href="#agent" class="text-gray-400 hover:text-white">Agent</a></li>
+                    <li><a href="#about" class="text-gray-400 hover:text-white">About Us</a></li>
+                    <li><a href="#contact" class="text-gray-400 hover:text-white">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-4">Contact Info</h4>
+                <ul class="space-y-2 text-gray-400">
+                    <li class="flex items-start">
+                        <i class="fas fa-map-marker-alt mt-1 mr-3"></i>
+                        <span>Avenue Louise 123, 1000 Brussels, Belgium</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-phone-alt mr-3"></i>
+                        <span>+32 2 123 45 67</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-envelope mr-3"></i>
+                        <span>info@primehomes.eu</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="border-t border-gray-800 pt-6 text-center">
+            <p class="text-gray-400 text-sm">© 2024 PrimeHomesEU. All rights reserved. VAT: BE0123.456.789</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+// ==================== SYNC MANAGER - Handles real-time synchronization ====================
+const SyncManager = {
+    syncQueue: [],
+    isSyncing: false,
+    syncInterval: null,
+    lastSyncTime: null,
+    syncStatus: 'success',
+    
+    init: function() {
+        this.startAutoSync();
+        this.setupEventListeners();
+        this.loadSyncQueue();
+        this.updateUI();
+    },
+    
+    startAutoSync: function() {
+        this.syncInterval = setInterval(() => {
+            if (this.syncQueue.length > 0 && navigator.onLine) {
+                this.processSyncQueue();
+            }
+        }, 30000);
+        
+        document.getElementById('realTimeIndicator').style.display = 'flex';
+    },
+    
+    setupEventListeners: function() {
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'sync_queue' || e.key === 'properties') {
+                this.handleStorageChange(e);
+            }
+        });
+        
+        window.addEventListener('online', () => {
+            this.updateSyncStatus('success', 'Connected');
+            this.processSyncQueue();
+        });
+        
+        window.addEventListener('offline', () => {
+            this.updateSyncStatus('error', 'Offline');
+        });
+    },
+    
+    handleStorageChange: function(event) {
+        if (event.key === 'properties') {
+            this.loadFromStorage();
+            if (typeof PropertyManager !== 'undefined') {
+                PropertyManager.renderProperties();
+            }
+        }
+    },
+    
+    queueChange: function(type, data, propertyId = null) {
+        const change = {
+            id: Date.now() + Math.random().toString(36).substr(2, 9),
+            type: type,
+            data: data,
+            propertyId: propertyId,
+            timestamp: new Date().toISOString(),
+            retryCount: 0
+        };
+        
+        this.syncQueue.push(change);
+        this.saveSyncQueue();
+        this.updateSyncStatus('pending', 'Pending sync...');
+        
+        if (navigator.onLine) {
+            this.processSyncQueue();
+        }
+        
+        return change.id;
+    },
+    
+    processSyncQueue: async function() {
+        if (this.isSyncing || this.syncQueue.length === 0 || !navigator.onLine) {
+            return;
+        }
+        
+        this.isSyncing = true;
+        this.updateSyncStatus('pending', 'Syncing...');
+        
+        const queue = [...this.syncQueue];
+        const failedItems = [];
+        
+        for (const item of queue) {
+            try {
+                await this.processSyncItem(item);
+                this.syncQueue = this.syncQueue.filter(i => i.id !== item.id);
+            } catch (error) {
+                item.retryCount++;
+                if (item.retryCount < 3) {
+                    failedItems.push(item);
+                }
+            }
+        }
+        
+        this.syncQueue = [...failedItems];
+        this.saveSyncQueue();
+        
+        this.isSyncing = false;
+        this.lastSyncTime = new Date();
+        
+        if (this.syncQueue.length === 0) {
+            this.updateSyncStatus('success', 'Connected');
+            UIHelper.showToast('All changes synchronized', 'success');
+        } else {
+            this.updateSyncStatus('error', `${this.syncQueue.length} items pending`);
+        }
+        
+        this.updateLastSyncTime();
+    },
+    
+    processSyncItem: function(item) {
+        return new Promise((resolve, reject) => {
+            setTimeout(() => {
+                try {
+                    if (item.type === 'property' && item.propertyId) {
+                        DataStore.updateProperty(item.propertyId, item.data);
+                    } else if (item.type === 'settings') {
+                        DataStore.settings = { ...DataStore.settings, ...item.data };
+                        DataStore.saveSettings();
+                    }
+                    resolve();
+                } catch (error) {
+                    reject(error);
+                }
+            }, 500);
+        });
+    },
+    
+    updateSyncStatus: function(status, message) {
+        this.syncStatus = status;
+        
+        const badge = document.getElementById('syncStatusBadge');
+        if (badge) {
+            badge.className = `sync-status ${status}`;
+            badge.innerHTML = `<i class="fas fa-${status === 'success' ? 'check-circle' : status === 'pending' ? 'sync-alt fa-spin' : 'exclamation-circle'} mr-1"></i>${message}`;
+        }
+    },
+    
+    updateLastSyncTime: function() {
+        const lastSyncEl = document.getElementById('lastSyncTime');
+        if (lastSyncEl && this.lastSyncTime) {
+            lastSyncEl.textContent = `Last sync: ${this.getTimeAgo(this.lastSyncTime)}`;
+        }
+    },
+    
+    getTimeAgo: function(date) {
+        const seconds = Math.floor((new Date() - date) / 1000);
+        if (seconds < 60) return 'Just now';
+        if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+        if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+        return `${Math.floor(seconds / 86400)} days ago`;
+    },
+    
+    saveSyncQueue: function() {
+        localStorage.setItem('sync_queue', JSON.stringify(this.syncQueue));
+    },
+    
+    loadSyncQueue: function() {
+        const saved = localStorage.getItem('sync_queue');
+        if (saved) {
+            this.syncQueue = JSON.parse(saved);
+            if (this.syncQueue.length > 0) {
+                this.updateSyncStatus('pending', `${this.syncQueue.length} pending`);
+            }
+        }
+    },
+    
+    loadFromStorage: function() {
+        const saved = localStorage.getItem('properties');
+        if (saved) {
+            DataStore.properties = JSON.parse(saved);
+        }
+    },
+    
+    forceSync: function() {
+        this.processSyncQueue();
+    },
+    
+    clearQueue: function() {
+        this.syncQueue = [];
+        this.saveSyncQueue();
+        this.updateSyncStatus('success', 'Connected');
+        UIHelper.showToast('Sync queue cleared', 'info');
+    }
+};
+
+// ==================== SECURITY MANAGER ====================
+const SecurityManager = {
+    ADMIN_ACCESS_CODE: ['1', '2', '3'],
+    enteredDigits: ['', '', ''],
+    currentKeyIndex: 0,
+    
+    showThreeKeyLogin: function() {
+        document.getElementById('threeKeyModal').classList.add('active');
+        this.resetKeypad();
+    },
+    
+    closeThreeKeyModal: function() {
+        document.getElementById('threeKeyModal').classList.remove('active');
+        this.resetKeypad();
+    },
+    
+    selectKey: function(index) {
+        this.currentKeyIndex = index - 1;
+        this.updateKeyDisplay();
+    },
+    
+    enterDigit: function(digit) {
+        if (this.currentKeyIndex < 3) {
+            this.enteredDigits[this.currentKeyIndex] = digit.toString();
+            document.getElementById(`key${this.currentKeyIndex + 1}`).textContent = '●';
+            
+            if (this.currentKeyIndex < 2) {
+                this.currentKeyIndex++;
+            }
+            this.updateKeyDisplay();
+        }
+    },
+    
+    clearDigits: function() {
+        this.resetKeypad();
+    },
+    
+    resetKeypad: function() {
+        this.enteredDigits = ['', '', ''];
+        this.currentKeyIndex = 0;
+        for (let i = 1; i <= 3; i++) {
+            document.getElementById(`key${i}`).textContent = '_';
+            document.getElementById(`key${i}`).classList.remove('selected');
+        }
+        document.getElementById('keyError').classList.add('hidden');
+    },
+    
+    updateKeyDisplay: function() {
+        for (let i = 0; i < 3; i++) {
+            const key = document.getElementById(`key${i + 1}`);
+            if (i === this.currentKeyIndex && this.enteredDigits[i] === '') {
+                key.classList.add('selected');
+            } else {
+                key.classList.remove('selected');
+            }
+        }
+    },
+    
+    submitThreeKeyCode: function() {
+        if (this.enteredDigits.includes('')) {
+            UIHelper.showToast('Please enter all 3 digits');
+            return;
+        }
+        
+        if (this.enteredDigits[0] === this.ADMIN_ACCESS_CODE[0] && 
+            this.enteredDigits[1] === this.ADMIN_ACCESS_CODE[1] && 
+            this.enteredDigits[2] === this.ADMIN_ACCESS_CODE[2]) {
+            
+            this.closeThreeKeyModal();
+            document.getElementById('adminDashboard').classList.add('active');
+            AdminUI.showSection('dashboard');
+            UIHelper.showToast('Admin access granted');
+            this.logAction('login', 'Admin login successful');
+        } else {
+            document.getElementById('keyError').classList.remove('hidden');
+            this.resetKeypad();
+        }
+    },
+    
+    logAction: function(action, details) {
+        const log = {
+            timestamp: new Date().toISOString(),
+            action: action,
+            details: details
+        };
+        let logs = JSON.parse(localStorage.getItem('audit_logs') || '[]');
+        logs.push(log);
+        localStorage.setItem('audit_logs', JSON.stringify(logs.slice(-100)));
+    },
+    
+    logoutAdmin: function() {
+        document.getElementById('adminDashboard').classList.remove('active');
+        UIHelper.showToast('Logged out successfully');
+    },
+    
+    changeAccessCode: function(event) {
+        event.preventDefault();
+        
+        const currentCode = document.getElementById('currentCode').value;
+        const newCode = document.getElementById('newCode').value;
+        const confirmCode = document.getElementById('confirmCode').value;
+        
+        if (currentCode !== this.ADMIN_ACCESS_CODE.join('')) {
+            UIHelper.showToast('Current code is incorrect');
+            return;
+        }
+        
+        if (newCode.length !== 3 || !/^\d+$/.test(newCode)) {
+            UIHelper.showToast('New code must be 3 digits');
+            return;
+        }
+        
+        if (newCode !== confirmCode) {
+            UIHelper.showToast('New codes do not match');
+            return;
+        }
+        
+        for (let i = 0; i < 3; i++) {
+            this.ADMIN_ACCESS_CODE[i] = newCode[i];
+        }
+        
+        document.getElementById('currentCode').value = '';
+        document.getElementById('newCode').value = '';
+        document.getElementById('confirmCode').value = '';
+        
+        UIHelper.showToast('Access code updated successfully');
+    }
+};
+
+// ==================== IMAGE URL MANAGER ====================
+const ImageUrlManager = {
+    maxImages: 4,
+    
+    renderImageUrlInputs: function(propertyId, existingUrls = []) {
+        const urls = existingUrls.slice(0, this.maxImages);
+        
+        return `
+            <div class="image-url-manager" data-property-id="${propertyId}">
+                <div class="image-url-counter">
+                    <span class="count">${urls.filter(u => u).length}</span> / ${this.maxImages} images added
+                </div>
+                
+                <div class="space-y-3">
+                    ${Array(this.maxImages).fill().map((_, index) => `
+                        <div class="image-url-input">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Image ${index + 1} URL ${index === 0 ? '(Primary)' : ''}
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="url" 
+                                       id="image-url-${propertyId}-${index}"
+                                       class="form-input flex-1"
+                                       placeholder="https://example.com/image.jpg"
+                                       value="${urls[index] || ''}"
+                                       onchange="ImageUrlManager.validateAndPreview(${propertyId}, ${index})">
+                                <button type="button" 
+                                        onclick="ImageUrlManager.clearImageUrl(${propertyId}, ${index})"
+                                        class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-md transition"
+                                        ${!urls[index] ? 'disabled' : ''}>
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div id="url-validation-${propertyId}-${index}" class="url-validation-indicator"></div>
+                            <div id="url-preview-${propertyId}-${index}" class="mt-2"></div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <!-- Image Preview Grid -->
+                <div class="image-preview-container" id="image-preview-grid-${propertyId}">
+                    ${this.renderImagePreview(propertyId, urls)}
+                </div>
+                
+                <!-- Image Hosting Suggestions -->
+                <div class="image-suggestions">
+                    <h4><i class="fas fa-lightbulb mr-1"></i> Image Hosting Tips:</h4>
+                    <ul>
+                        <li onclick="ImageUrlManager.insertSuggestion(${propertyId}, 'unsplash')">
+                            <i class="fab fa-unsplash"></i> Use Unsplash for free high-quality images
+                        </li>
+                        <li onclick="ImageUrlManager.insertSuggestion(${propertyId}, 'cloudinary')">
+                            <i class="fas fa-cloud"></i> Cloudinary offers optimized image delivery
+                        </li>
+                        <li onclick="ImageUrlManager.insertSuggestion(${propertyId}, 'imgur')">
+                            <i class="fas fa-images"></i> Imgur for simple image hosting
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        `;
+    },
+    
+    renderImagePreview: function(propertyId, urls) {
+        return urls.filter(url => url).map((url, index) => `
+            <div class="image-preview-item" data-index="${index}">
+                <img src="${url}" alt="Preview ${index + 1}" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x200?text=Invalid+URL'">
+                <button class="remove-btn" onclick="ImageUrlManager.removeImageFromProperty(${propertyId}, ${index})">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="url-badge" title="${url}">${url.substring(0, 30)}...</div>
+            </div>
+        `).join('');
+    },
+    
+    validateAndPreview: function(propertyId, index) {
+        const input = document.getElementById(`image-url-${propertyId}-${index}`);
+        const validationEl = document.getElementById(`url-validation-${propertyId}-${index}`);
+        const previewEl = document.getElementById(`url-preview-${propertyId}-${index}`);
+        
+        if (!input.value) {
+            validationEl.innerHTML = '';
+            validationEl.className = 'url-validation-indicator';
+            previewEl.innerHTML = '';
+            return;
+        }
+        
+        const validation = this.validateImageUrl(input.value);
+        
+        if (validation.valid) {
+            validationEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Valid image URL`;
+            validationEl.className = 'url-validation-indicator valid';
+            
+            previewEl.innerHTML = `
+                <img src="${input.value}" 
+                     alt="Preview" 
+                     class="w-20 h-20 object-cover rounded-lg border"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/80x80?text=Error'">
+            `;
+            
+            this.updatePropertyImage(propertyId, index, input.value);
+        } else {
+            validationEl.innerHTML = `<i class="fas fa-exclamation-circle mr-1"></i> ${validation.message}`;
+            validationEl.className = 'url-validation-indicator invalid';
+            previewEl.innerHTML = '';
+        }
+    },
+    
+    validateImageUrl: function(url) {
+        try {
+            const parsed = new URL(url);
+            
+            if (!['http:', 'https:'].includes(parsed.protocol)) {
+                return { valid: false, message: 'URL must use HTTP or HTTPS' };
+            }
+            
+            const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.bmp'];
+            const hasImageExtension = imageExtensions.some(ext => 
+                parsed.pathname.toLowerCase().endsWith(ext)
+            );
+            
+            const imageDomains = [
+                'unsplash.com', 'images.unsplash.com',
+                'cloudinary.com', 'res.cloudinary.com',
+                'imgur.com', 'i.imgur.com',
+                'flickr.com', 'staticflickr.com'
+            ];
+            
+            const isImageDomain = imageDomains.some(domain => 
+                parsed.hostname.includes(domain)
+            );
+            
+            if (!hasImageExtension && !isImageDomain) {
+                return { valid: false, message: 'URL does not appear to point to an image' };
+            }
+            
+            return { valid: true, message: '' };
+        } catch (e) {
+            return { valid: false, message: 'Invalid URL format' };
+        }
+    },
+    
+    updatePropertyImage: function(propertyId, index, url) {
+        const property = DataStore.getProperty(propertyId);
+        if (!property) return;
+        
+        if (!property.images) {
+            property.images = [];
+        }
+        
+        property.images[index] = url;
+        
+        SyncManager.queueChange('property', { images: property.images }, propertyId);
+        
+        const grid = document.getElementById(`image-preview-grid-${propertyId}`);
+        if (grid) {
+            grid.innerHTML = this.renderImagePreview(propertyId, property.images);
+        }
+        
+        const counter = document.querySelector(`[data-property-id="${propertyId}"] .image-url-counter .count`);
+        if (counter) {
+            counter.textContent = property.images.filter(u => u).length;
+        }
+    },
+    
+    removeImageFromProperty: function(propertyId, index) {
+        const property = DataStore.getProperty(propertyId);
+        if (property && property.images) {
+            property.images[index] = '';
+            
+            const input = document.getElementById(`image-url-${propertyId}-${index}`);
+            if (input) input.value = '';
+            
+            document.getElementById(`url-validation-${propertyId}-${index}`).innerHTML = '';
+            document.getElementById(`url-preview-${propertyId}-${index}`).innerHTML = '';
+            
+            SyncManager.queueChange('property', { images: property.images }, propertyId);
+            
+            const grid = document.getElementById(`image-preview-grid-${propertyId}`);
+            if (grid) {
+                grid.innerHTML = this.renderImagePreview(propertyId, property.images);
+            }
+        }
+    },
+    
+    clearImageUrl: function(propertyId, index) {
+        this.removeImageFromProperty(propertyId, index);
+    },
+    
+    insertSuggestion: function(propertyId, type) {
+        const suggestions = {
+            unsplash: 'https://images.unsplash.com/photo-',
+            cloudinary: 'https://res.cloudinary.com/',
+            imgur: 'https://i.imgur.com/'
+        };
+        
+        for (let i = 0; i < this.maxImages; i++) {
+            const input = document.getElementById(`image-url-${propertyId}-${i}`);
+            if (input && !input.value) {
+                input.value = suggestions[type];
+                input.focus();
+                break;
+            }
+        }
+    },
+    
+    initSlideshow: function(propertyId) {
+        const property = DataStore.getProperty(propertyId);
+        if (!property) return '<div class="text-center p-4">Property not found</div>';
+        
+        const images = property.images ? property.images.filter(u => u) : [];
+        if (images.length === 0) {
+            images.push('https://via.placeholder.com/800x600?text=No+Image');
+        }
+        
+        return `
+            <div class="slideshow-container" data-property-id="${propertyId}">
+                <div class="main-image-container">
+                    <img src="${images[0]}" alt="${property.title}" id="slideshow-main-${propertyId}" class="w-full h-full object-cover">
+                    
+                    <button class="slideshow-nav prev" onclick="ImageUrlManager.navigate(${propertyId}, 'prev')">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    
+                    <button class="slideshow-nav next" onclick="ImageUrlManager.navigate(${propertyId}, 'next')">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    
+                    <div class="image-counter">
+                        <span id="current-image-${propertyId}">1</span> / <span id="total-images-${propertyId}">${images.length}</span>
+                    </div>
+                </div>
+                
+                <div class="thumbnail-grid" id="thumbnail-grid-${propertyId}">
+                    ${images.map((img, index) => `
+                        <div class="thumbnail ${index === 0 ? 'active' : ''}" onclick="ImageUrlManager.setMainImage(${propertyId}, ${index})">
+                            <img src="${img}" alt="Thumbnail ${index + 1}" loading="lazy">
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    },
+    
+    navigate: function(propertyId, direction) {
+        const currentSpan = document.getElementById(`current-image-${propertyId}`);
+        const totalSpan = document.getElementById(`total-images-${propertyId}`);
+        const currentIndex = parseInt(currentSpan.textContent) - 1;
+        const total = parseInt(totalSpan.textContent);
+        
+        let newIndex;
+        if (direction === 'next') {
+            newIndex = (currentIndex + 1) % total;
+        } else {
+            newIndex = (currentIndex - 1 + total) % total;
+        }
+        
+        this.setMainImage(propertyId, newIndex);
+    },
+    
+    setMainImage: function(propertyId, index) {
+        const property = DataStore.getProperty(propertyId);
+        const images = property.images ? property.images.filter(u => u) : [];
+        const mainImage = document.getElementById(`slideshow-main-${propertyId}`);
+        const currentSpan = document.getElementById(`current-image-${propertyId}`);
+        
+        if (mainImage && images[index]) {
+            mainImage.src = images[index];
+            currentSpan.textContent = index + 1;
+            
+            document.querySelectorAll(`#thumbnail-grid-${propertyId} .thumbnail`).forEach((thumb, i) => {
+                if (i === index) {
+                    thumb.classList.add('active');
+                } else {
+                    thumb.classList.remove('active');
+                }
+            });
+        }
+    }
+};
+
+// ==================== DATA STORE ====================
+const DataStore = {
+    properties: [],
+    agent: null,
+    testimonials: [],
+    settings: {},
+    
+    init: function() {
+        this.loadProperties();
+        this.loadAgent();
+        this.loadTestimonials();
+        this.loadSettings();
+    },
+    
+    loadProperties: function() {
+        const saved = localStorage.getItem('properties');
+        if (saved) {
+            this.properties = JSON.parse(saved);
+        } else {
+            this.properties = [
+                {
+                    id: 1,
+                    title: "Luxury Studio - European Quarter",
+                    location: "Brussels",
+                    price: 950,
+                    type: "studio",
+                    featured: true,
+                    bedrooms: 0,
+                    bathrooms: 1,
+                    sqm: 35,
+                    description: "Modern studio in the heart of the European Quarter.",
+                    image: "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=800",
+                    occupied: false,
+                    available: "Immediate",
+                    images: [
+                        "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=800",
+                        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800",
+                        "https://images.unsplash.com/photo-1560448204-61dc36dc98c8?w=800",
+                        ""
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Charming 1-Bedroom - Ixelles",
+                    location: "Ixelles",
+                    price: 1200,
+                    type: "1-bedroom",
+                    featured: true,
+                    bedrooms: 1,
+                    bathrooms: 1,
+                    sqm: 55,
+                    description: "Bright apartment near Flagey.",
+                    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800",
+                    occupied: true,
+                    available: "March 2025",
+                    images: [
+                        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800",
+                        "https://images.unsplash.com/photo-1560448204-61dc36dc98c8?w=800",
+                        "",
+                        ""
+                    ]
+                }
+            ];
+        }
+    },
+    
+    loadAgent: function() {
+        this.agent = {
+            id: 1,
+            name: "Jean-Pierre Dubois",
+            role: "Senior Rental Specialist",
+            location: "Brussels",
+            experience: "15 years",
+            image: "https://randomuser.me/api/portraits/men/45.jpg",
+            phone: "+32 2 123 45 67",
+            email: "jp.dubois@primehomes.eu",
+            languages: ["English", "French", "Dutch"],
+            specialties: ["Luxury Rentals", "Student Housing", "EU Relocation"]
+        };
+    },
+    
+    loadTestimonials: function() {
+        this.testimonials = [
+            {
+                id: 1,
+                name: "Emma Watson",
+                type: "Professional",
+                location: "Brussels",
+                image: "https://randomuser.me/api/portraits/women/43.jpg",
+                rating: 5,
+                text: "Jean-Pierre found me the perfect apartment in the European Quarter within a week."
+            },
+            {
+                id: 2,
+                name: "Thomas Müller",
+                type: "EU Official",
+                location: "Ixelles",
+                image: "https://randomuser.me/api/portraits/men/32.jpg",
+                rating: 5,
+                text: "As a newcomer to Brussels, I appreciated the smooth relocation process."
+            },
+            {
+                id: 3,
+                name: "Sophie Laurent",
+                type: "Student",
+                location: "Etterbeek",
+                image: "https://randomuser.me/api/portraits/women/65.jpg",
+                rating: 4,
+                text: "Great student housing options near the university."
+            }
+        ];
+    },
+    
+    loadSettings: function() {
+        const saved = localStorage.getItem('settings');
+        if (saved) {
+            this.settings = JSON.parse(saved);
+        } else {
+            this.settings = {
+                siteTitle: "PrimeHomesEU",
+                tagline: "Premium Rentals in Brussels & Belgium",
+                contactEmail: "info@primehomes.eu",
+                contactPhone: "+32 2 123 45 67",
+                address: "Avenue Louise 123, 1000 Brussels, Belgium",
+                syncInterval: 30,
+                autoSync: true
+            };
+        }
+    },
+    
+    saveProperties: function() {
+        localStorage.setItem('properties', JSON.stringify(this.properties));
+        SyncManager.queueChange('settings', { properties: this.properties });
+    },
+    
+    saveSettings: function() {
+        localStorage.setItem('settings', JSON.stringify(this.settings));
+    },
+    
+    getProperty: function(id) {
+        return this.properties.find(p => p.id === id);
+    },
+    
+    updateProperty: function(id, updates) {
+        const index = this.properties.findIndex(p => p.id === id);
+        if (index !== -1) {
+            this.properties[index] = { ...this.properties[index], ...updates };
+            localStorage.setItem('properties', JSON.stringify(this.properties));
+            return this.properties[index];
+        }
+        return null;
+    },
+    
+    addProperty: function(property) {
+        property.id = Math.max(...this.properties.map(p => p.id)) + 1;
+        this.properties.push(property);
+        this.saveProperties();
+        return property;
+    },
+    
+    deleteProperty: function(id) {
+        this.properties = this.properties.filter(p => p.id !== id);
+        this.saveProperties();
+    }
+};
+
+// ==================== PROPERTY MANAGER ====================
+const PropertyManager = {
+    currentFilter: 'all',
+    displayedProperties: 6,
+    
+    renderProperties: function() {
+        const grid = document.getElementById('propertiesGrid');
+        if (!grid) return;
+        
+        let filtered = DataStore.properties;
+        
+        if (this.currentFilter === 'studio') {
+            filtered = DataStore.properties.filter(p => p.type === 'studio');
+        } else if (this.currentFilter === '1-bedroom') {
+            filtered = DataStore.properties.filter(p => p.type === '1-bedroom');
+        } else if (this.currentFilter === '2-bedroom') {
+            filtered = DataStore.properties.filter(p => p.type === '2-bedroom');
+        } else if (this.currentFilter === 'featured') {
+            filtered = DataStore.properties.filter(p => p.featured);
+        }
+        
+        const toShow = filtered.slice(0, this.displayedProperties);
+        
+        grid.innerHTML = toShow.map(prop => {
+            const images = prop.images ? prop.images.filter(u => u) : [];
+            const imageUrl = images.length > 0 ? images[0] : (prop.image || 'https://via.placeholder.com/800x600?text=No+Image');
+            
+            return `
+            <div class="bg-white rounded-lg overflow-hidden shadow-md property-card fade-in" data-id="${prop.id}">
+                <div class="relative">
+                    <img src="${imageUrl}" alt="${prop.title}" class="w-full h-64 object-cover" loading="lazy">
+                    <div class="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-full text-sm">
+                        For Rent
+                    </div>
+                    ${prop.occupied ? 
+                        '<div class="occupied-badge"><i class="fas fa-user mr-1"></i>Occupied</div>' : 
+                        ''
+                    }
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-xl font-bold text-gray-800">${prop.title}</h3>
+                        <span class="text-blue-600 font-bold">€${prop.price}/mo</span>
+                    </div>
+                    <p class="text-gray-600 mb-2"><i class="fas fa-map-marker-alt mr-1 text-blue-600"></i>${prop.location}</p>
+                    <p class="text-gray-600 text-sm mb-4">${prop.description.substring(0, 80)}...</p>
+                    <div class="flex items-center text-gray-600 space-x-4 mb-4">
+                        ${prop.type === 'studio' ? 
+                            '<span><i class="fas fa-door-open mr-1 text-blue-600"></i> Studio</span>' : 
+                            `<span><i class="fas fa-bed mr-1 text-blue-600"></i> ${prop.bedrooms} Bed</span>`
+                        }
+                        <span><i class="fas fa-bath mr-1 text-blue-600"></i> ${prop.bathrooms} Bath</span>
+                        <span><i class="fas fa-vector-square mr-1 text-blue-600"></i> ${prop.sqm} m²</span>
+                    </div>
+                    <button onclick="PropertyManager.viewDetails(${prop.id})" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        `}).join('');
+        
+        if (toShow.length === 0) {
+            grid.innerHTML = '<div class="col-span-3 text-center py-12 text-gray-600">No properties found matching your criteria.</div>';
+        }
+    },
+    
+    renderAgent: function() {
+        const grid = document.getElementById('agentGrid');
+        if (!grid || !DataStore.agent) return;
+        
+        const agent = DataStore.agent;
+        grid.innerHTML = `
+            <div class="bg-white p-8 rounded-lg shadow-md agent-card text-center">
+                <img src="${agent.image}" alt="${agent.name}" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-blue-200">
+                <h3 class="text-2xl font-bold text-gray-800">${agent.name}</h3>
+                <p class="text-blue-600 font-medium mb-2">${agent.role}</p>
+                <p class="text-gray-600 mb-2"><i class="fas fa-map-marker-alt mr-1"></i>${agent.location}</p>
+                <p class="text-gray-600 mb-2"><i class="fas fa-briefcase mr-1"></i>${agent.experience} experience</p>
+                <p class="text-gray-600 mb-2"><i class="fas fa-language mr-1"></i>${agent.languages.join(' • ')}</p>
+                <div class="flex justify-center space-x-4 mt-4">
+                    <a href="tel:${agent.phone}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">
+                        <i class="fas fa-phone mr-2"></i>Call
+                    </a>
+                    <a href="mailto:${agent.email}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition">
+                        <i class="fas fa-envelope mr-2"></i>Email
+                    </a>
+                </div>
+            </div>
+        `;
+    },
+    
+    renderTestimonials: function() {
+        const grid = document.getElementById('testimonialsGrid');
+        if (!grid) return;
+        
+        grid.innerHTML = DataStore.testimonials.map(t => `
+            <div class="bg-gray-50 p-6 rounded-lg shadow-md testimonial-card">
+                <div class="flex items-center mb-4">
+                    <img src="${t.image}" alt="${t.name}" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div>
+                        <h4 class="font-bold text-gray-800">${t.name}</h4>
+                        <p class="text-sm text-blue-600">${t.type}</p>
+                        <div class="flex text-yellow-400">
+                            ${Array(t.rating).fill('<i class="fas fa-star"></i>').join('')}
+                            ${t.rating < 5 ? '<i class="far fa-star"></i>' : ''}
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600">"${t.text}"</p>
+                <p class="text-sm text-gray-500 mt-2"><i class="fas fa-map-marker-alt mr-1"></i>${t.location}</p>
+            </div>
+        `).join('');
+    },
+    
+    filterProperties: function(filter) {
+        this.currentFilter = filter;
+        
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active', 'bg-blue-600', 'text-white');
+            btn.classList.add('text-blue-600');
+        });
+        
+        event.target.classList.add('active', 'bg-blue-600', 'text-white');
+        event.target.classList.remove('text-blue-600');
+        
+        this.displayedProperties = 6;
+        this.renderProperties();
+    },
+    
+    searchProperties: function() {
+        const location = document.getElementById('searchLocation').value;
+        const type = document.getElementById('searchType').value;
+        const priceRange = document.getElementById('searchPrice').value;
+        
+        let filtered = DataStore.properties;
+        
+        if (location) filtered = filtered.filter(p => p.location === location);
+        if (type) filtered = filtered.filter(p => p.type === type);
+        if (priceRange) {
+            const [min, max] = priceRange.split('-').map(Number);
+            filtered = filtered.filter(p => p.price >= min && p.price <= max);
+        }
+        
+        const grid = document.getElementById('propertiesGrid');
+        grid.innerHTML = filtered.map(prop => `
+            <div class="bg-white rounded-lg overflow-hidden shadow-md property-card">
+                <div class="relative">
+                    <img src="${prop.image || 'https://via.placeholder.com/800x600'}" alt="${prop.title}" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-full text-sm">For Rent</div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">${prop.title}</h3>
+                    <p class="text-gray-600 mb-4">${prop.location} - €${prop.price}/mo</p>
+                    <button onclick="PropertyManager.viewDetails(${prop.id})" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        `).join('');
+        
+        UIHelper.showToast(`Found ${filtered.length} properties`);
+    },
+    
+    loadMoreProperties: function() {
+        this.displayedProperties += 6;
+        this.renderProperties();
+        if (this.displayedProperties >= DataStore.properties.length) {
+            UIHelper.showToast('All properties loaded');
+        }
+    },
+    
+    viewDetails: function(propertyId) {
+        const property = DataStore.getProperty(propertyId);
+        if (!property) return;
+        
+        const modal = document.createElement('div');
+        modal.className = 'modal active';
+        modal.id = 'propertyDetailModal';
+        
+        modal.innerHTML = `
+            <div class="modal-content property-detail-modal">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-900">${property.title}</h2>
+                    <button onclick="this.closest('.modal').remove()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    ${ImageUrlManager.initSlideshow(propertyId)}
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-blue-600">€${property.price}/month</span>
+                        <span class="${property.occupied ? 'status-occupied' : 'status-available'}">
+                            ${property.occupied ? 'Occupied - Available ' + property.available : 'Available Immediately'}
+                        </span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-4 border-y">
+                        <div class="text-center">
+                            <i class="fas fa-door-open text-blue-600 text-xl"></i>
+                            <p class="font-semibold">${property.type === 'studio' ? 'Studio' : property.bedrooms + ' Bedrooms'}</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-bath text-blue-600 text-xl"></i>
+                            <p class="font-semibold">${property.bathrooms} Bathroom${property.bathrooms > 1 ? 's' : ''}</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-vector-square text-blue-600 text-xl"></i>
+                            <p class="font-semibold">${property.sqm} m²</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-map-marker-alt text-blue-600 text-xl"></i>
+                            <p class="font-semibold">${property.location}</p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Description</h3>
+                        <p class="text-gray-600">${property.description}</p>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg mb-2">Contact Agent</h3>
+                        <div class="flex items-center">
+                            <img src="${DataStore.agent.image}" alt="${DataStore.agent.name}" class="w-12 h-12 rounded-full mr-4">
+                            <div>
+                                <p class="font-semibold">${DataStore.agent.name}</p>
+                                <p class="text-sm text-gray-600">${DataStore.agent.role}</p>
+                                <div class="flex space-x-2 mt-2">
+                                    <a href="tel:${DataStore.agent.phone}" class="text-blue-600 hover:text-blue-800"><i class="fas fa-phone"></i></a>
+                                    <a href="mailto:${DataStore.agent.email}" class="text-blue-600 hover:text-blue-800"><i class="fas fa-envelope"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+    },
+    
+    renderAdminTable: function() {
+        return `
+            <div class="bg-white p-6 rounded-lg shadow overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left border-b">
+                            <th class="pb-2">ID</th>
+                            <th class="pb-2">Title</th>
+                            <th class="pb-2">Location</th>
+                            <th class="pb-2">Price</th>
+                            <th class="pb-2">Images</th>
+                            <th class="pb-2">Status</th>
+                            <th class="pb-2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${DataStore.properties.map(p => {
+                            const imageCount = p.images ? p.images.filter(u => u).length : 0;
+                            return `
+                            <tr class="border-b">
+                                <td class="py-2">${p.id}</td>
+                                <td>${p.title}</td>
+                                <td>${p.location}</td>
+                                <td>€${p.price}</td>
+                                <td><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">${imageCount} / 4</span></td>
+                                <td><span class="${p.occupied ? 'status-occupied' : 'status-available'}">${p.occupied ? 'Occupied' : 'Available'}</span></td>
+                                <td>
+                                    <button onclick="AdminUI.editProperty(${p.id})" class="text-blue-600 hover:text-blue-800 mr-2"><i class="fas fa-edit"></i></button>
+                                    <button onclick="AdminUI.manageImages(${p.id})" class="text-green-600 hover:text-green-800 mr-2"><i class="fas fa-images"></i></button>
+                                </td>
+                            </tr>
+                        `}).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+};
+
+// ==================== ADMIN UI ====================
+const AdminUI = {
+    currentSection: 'dashboard',
+    
+    showSection: function(section) {
+        this.currentSection = section;
+        const content = document.getElementById('adminContent');
+        
+        const sections = {
+            dashboard: () => this.renderDashboard(),
+            properties: () => this.renderProperties(),
+            sync: () => this.renderSyncSettings(),
+            settings: () => this.renderSettings(),
+            security: () => this.renderSecurity()
+        };
+        
+        if (sections[section]) {
+            content.innerHTML = sections[section]();
+        }
+    },
+    
+    renderDashboard: function() {
+        const pendingSync = SyncManager.syncQueue.length;
+        const totalProperties = DataStore.properties.length;
+        const totalImages = DataStore.properties.reduce((sum, p) => 
+            sum + (p.images ? p.images.filter(i => i).length : 0), 0
+        );
+        
+        return `
+            <div class="space-y-6">
+                <h1 class="text-3xl font-bold text-gray-800">Dashboard</h1>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="admin-card">
+                        <div class="text-3xl font-bold text-blue-600">${totalProperties}</div>
+                        <div class="text-gray-600">Total Properties</div>
+                    </div>
+                    
+                    <div class="admin-card">
+                        <div class="text-3xl font-bold text-green-600">${totalImages}</div>
+                        <div class="text-gray-600">Total Images</div>
+                    </div>
+                    
+                    <div class="admin-card">
+                        <div class="text-3xl font-bold text-orange-600">${pendingSync}</div>
+                        <div class="text-gray-600">Pending Sync</div>
+                    </div>
+                    
+                    <div class="admin-card">
+                        <div class="text-3xl font-bold text-purple-600">${SyncManager.syncStatus}</div>
+                        <div class="text-gray-600">Sync Status</div>
+                    </div>
+                </div>
+                
+                <div class="admin-card">
+                    <h2 class="text-xl font-bold mb-4">Synchronization Status</h2>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span>Last Sync:</span>
+                            <span class="font-medium">${SyncManager.lastSyncTime ? SyncManager.getTimeAgo(SyncManager.lastSyncTime) : 'Never'}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Queue Size:</span>
+                            <span class="font-medium">${pendingSync} items</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Connection:</span>
+                            <span class="font-medium ${navigator.onLine ? 'text-green-600' : 'text-red-600'}">
+                                ${navigator.onLine ? 'Online' : 'Offline'}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4 mt-4">
+                        <button onclick="SyncManager.forceSync()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                            <i class="fas fa-sync-alt mr-2"></i>Sync Now
+                        </button>
+                        <button onclick="SyncManager.clearQueue()" class="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700">
+                            <i class="fas fa-trash mr-2"></i>Clear Queue
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+    
+    renderProperties: function() {
+        return `
+            <div class="space-y-6">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-3xl font-bold text-gray-800">Properties</h1>
+                    <button onclick="AdminUI.addProperty()" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                        <i class="fas fa-plus mr-2"></i>Add Property
+                    </button>
+                </div>
+                
+                ${PropertyManager.renderAdminTable()}
+            </div>
+        `;
+    },
+    
+    editProperty: function(propertyId) {
+        const property = DataStore.getProperty(propertyId);
+        if (!property) return;
+        
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+        modal.id = 'editModal';
+        
+        modal.innerHTML = `
+            <div class="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Edit Property: ${property.title}</h2>
+                    <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <form onsubmit="AdminUI.saveProperty(event, ${propertyId})">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                            <input type="text" id="edit-title" value="${property.title}" class="form-input w-full">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Price (€)</label>
+                            <input type="number" id="edit-price" value="${property.price}" class="form-input w-full">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <textarea id="edit-description" rows="4" class="form-input w-full">${property.description}</textarea>
+                        </div>
+                        
+                        <div class="border-t pt-4">
+                            <h3 class="font-medium mb-2">Property Images</h3>
+                            ${ImageUrlManager.renderImageUrlInputs(propertyId, property.images)}
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end gap-4 mt-6 pt-4 border-t">
+                        <button type="button" onclick="this.closest('.fixed').remove()" class="px-4 py-2 border rounded-md hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+    },
+    
+    saveProperty: function(event, propertyId) {
+        event.preventDefault();
+        
+        const updates = {
+            title: document.getElementById('edit-title').value,
+            price: parseInt(document.getElementById('edit-price').value),
+            description: document.getElementById('edit-description').value
+        };
+        
+        DataStore.updateProperty(propertyId, updates);
+        
+        SyncManager.queueChange('property', updates, propertyId);
+        
+        document.getElementById('editModal').remove();
+        this.showSection('properties');
+        PropertyManager.renderProperties();
+        UIHelper.showToast('Property updated and queued for sync', 'success');
+    },
+    
+    manageImages: function(propertyId) {
+        const property = DataStore.getProperty(propertyId);
+        
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+        
+        modal.innerHTML = `
+            <div class="bg-white rounded-lg p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Manage Images: ${property.title}</h2>
+                    <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                ${ImageUrlManager.renderImageUrlInputs(propertyId, property.images)}
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+    },
+    
+    addProperty: function() {
+        const newProperty = {
+            id: Date.now(),
+            title: "New Property",
+            location: "Brussels",
+            price: 1000,
+            type: "studio",
+            bedrooms: 0,
+            bathrooms: 1,
+            sqm: 40,
+            description: "New property added through admin panel",
+            image: "",
+            occupied: false,
+            available: "Immediate",
+            images: ["", "", "", ""]
+        };
+        
+        DataStore.addProperty(newProperty);
+        SyncManager.queueChange('property', newProperty, newProperty.id);
+        this.showSection('properties');
+        PropertyManager.renderProperties();
+        UIHelper.showToast('New property added', 'success');
+    },
+    
+    renderSyncSettings: function() {
+        return `
+            <div class="space-y-6">
+                <h1 class="text-3xl font-bold text-gray-800">Sync Settings</h1>
+                
+                <div class="admin-card">
+                    <h2 class="text-xl font-bold mb-4">Synchronization Configuration</h2>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div>
+                                <h3 class="font-medium">Auto-Sync</h3>
+                                <p class="text-sm text-gray-600">Automatically sync changes every 30 seconds</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="autoSync" class="sr-only peer" checked onchange="SyncManager.updateAutoSync(this.checked)">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h3 class="font-medium mb-2">Sync Queue</h3>
+                            <div class="text-sm text-gray-600 mb-2">${SyncManager.syncQueue.length} items pending</div>
+                            <div class="max-h-40 overflow-y-auto">
+                                ${SyncManager.syncQueue.map(item => `
+                                    <div class="text-xs py-1 border-b">
+                                        ${item.type} - ${new Date(item.timestamp).toLocaleTimeString()}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+    
+    renderSettings: function() {
+        const s = DataStore.settings;
+        return `
+            <div class="space-y-6">
+                <h1 class="text-3xl font-bold text-gray-800">Settings</h1>
+                
+                <div class="admin-card">
+                    <h2 class="text-xl font-bold mb-4">General Settings</h2>
+                    
+                    <form onsubmit="AdminUI.saveSettings(event)">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Site Title</label>
+                                <input type="text" id="siteTitle" value="${s.siteTitle}" class="form-input w-full">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Tagline</label>
+                                <input type="text" id="siteTagline" value="${s.tagline}" class="form-input w-full">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Contact Email</label>
+                                <input type="email" id="contactEmail" value="${s.contactEmail}" class="form-input w-full">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Contact Phone</label>
+                                <input type="text" id="contactPhone" value="${s.contactPhone}" class="form-input w-full">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                                <textarea id="contactAddress" rows="2" class="form-input w-full">${s.address}</textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sync Interval (seconds)</label>
+                                <input type="number" id="syncInterval" value="${s.syncInterval || 30}" min="5" max="300" class="form-input w-full">
+                            </div>
+                            
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                                Save Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        `;
+    },
+    
+    saveSettings: function(event) {
+        event.preventDefault();
+        
+        DataStore.settings = {
+            siteTitle: document.getElementById('siteTitle').value,
+            tagline: document.getElementById('siteTagline').value,
+            contactEmail: document.getElementById('contactEmail').value,
+            contactPhone: document.getElementById('contactPhone').value,
+            address: document.getElementById('contactAddress').value,
+            syncInterval: parseInt(document.getElementById('syncInterval').value)
+        };
+        
+        DataStore.saveSettings();
+        SyncManager.queueChange('settings', DataStore.settings);
+        UIHelper.showToast('Settings saved and queued for sync', 'success');
+    },
+    
+    renderSecurity: function() {
+        return `
+            <div class="space-y-6">
+                <h1 class="text-3xl font-bold text-gray-800">Security Settings</h1>
+                
+                <div class="admin-card">
+                    <h2 class="text-xl font-bold mb-4">Change Admin Access Code</h2>
+                    <p class="text-sm text-gray-600 mb-4">Current code: <span class="font-mono">${SecurityManager.ADMIN_ACCESS_CODE.join('')}</span></p>
+                    
+                    <form onsubmit="SecurityManager.changeAccessCode(event)">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Current Code</label>
+                                <input type="password" id="currentCode" required maxlength="3" pattern="[0-9]{3}" class="form-input w-full">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">New 3-Digit Code</label>
+                                <input type="password" id="newCode" required maxlength="3" pattern="[0-9]{3}" class="form-input w-full">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Confirm New Code</label>
+                                <input type="password" id="confirmCode" required maxlength="3" pattern="[0-9]{3}" class="form-input w-full">
+                            </div>
+                            
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                                Update Code
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="admin-card">
+                    <h3 class="text-xl font-bold mb-4">Audit Log</h3>
+                    <div class="max-h-64 overflow-y-auto">
+                        ${this.renderAuditLog()}
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+    
+    renderAuditLog: function() {
+        const logs = JSON.parse(localStorage.getItem('audit_logs') || '[]');
+        return logs.slice(-10).reverse().map(log => `
+            <div class="text-sm border-b py-2">
+                <span class="text-gray-500">${new Date(log.timestamp).toLocaleString()}</span>
+                <span class="ml-2 font-medium">${log.action}</span>
+                <span class="ml-2 text-gray-600">${log.details}</span>
+            </div>
+        `).join('') || '<p class="text-gray-500">No audit logs yet</p>';
+    }
+};
+
+// ==================== UI HELPER ====================
+const UIHelper = {
+    showToast: function(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        
+        const colors = {
+            success: 'border-green-500',
+            error: 'border-red-500',
+            info: 'border-blue-500',
+            warning: 'border-yellow-500'
+        };
+        
+        toast.className = `toast-notification border-l-4 ${colors[type]}`;
+        toast.innerHTML = `
+            <div class="flex items-center">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-2 text-${type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue'}-500"></i>
+                <span>${message}</span>
+            </div>
+        `;
+        
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    },
+    
+    handleContactSubmit: function(event) {
+        event.preventDefault();
+        const name = document.getElementById('contactName').value;
+        this.showToast(`Thank you ${name}! We'll contact you within 24 hours.`);
+        event.target.reset();
+    },
+    
+    setupSmoothScrolling: function() {
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('mobile-menu')?.classList.remove('open');
+                }
+            });
+        });
+    }
+};
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', function() {
+    DataStore.init();
+    SyncManager.init();
+    
+    PropertyManager.renderProperties();
+    PropertyManager.renderAgent();
+    PropertyManager.renderTestimonials();
+    
+    UIHelper.setupSmoothScrolling();
+    
+    document.getElementById('mobile-menu-button')?.addEventListener('click', function() {
+        document.getElementById('mobile-menu').classList.toggle('open');
+    });
+    
+    window.addEventListener('click', function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.remove();
+        }
+    });
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+            e.preventDefault();
+            SecurityManager.showThreeKeyLogin();
+        }
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal').forEach(m => m.remove());
+        }
+    });
+});
+
+// Global exports
+window.SyncManager = SyncManager;
+window.SecurityManager = SecurityManager;
+window.ImageUrlManager = ImageUrlManager;
+window.DataStore = DataStore;
+window.PropertyManager = PropertyManager;
+window.AdminUI = AdminUI;
+window.UIHelper = UIHelper;
+</script>
+
+</body>
+</html>
